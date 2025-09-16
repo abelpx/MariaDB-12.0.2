@@ -1,0 +1,20 @@
+services:
+  mysql:
+    image: mariadb:12.0.2
+    container_name: MariaDB-12.0.2
+    restart: always
+    network_mode: host
+    environment:
+      # 关键：仅保留这两个变量，避免冲突（MYSQL_ROOT_PASSWORD会覆盖空密码）
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      TZ: Asia/Shanghai
+    volumes:
+      - ./data:/var/lib/mysql
+      - ./my.cnf:/etc/mysql/my.cnf
+      # - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    # 健康检查无需密码
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
